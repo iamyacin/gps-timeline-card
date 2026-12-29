@@ -25,42 +25,19 @@ GPS Timeline Card is a custom Lovelace card that builds a **timeline–style day
 
 Requires Home Assistant 2026.10 or newer and the [GPS Timeline integration](https://github.com/iamyacin/gps-timeline). On 2026.10 the current location markers don’t have rounded corners yet, this is fixed by updating to 2026.11.
 
-## Installation (Marketplace)
-[![Open your Home Assistant instance and open this repository in the Marketplace.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=iamyacin&repository=gps-timeline-card&category=plugin)
+## Installation
 
-On Home Assistant 2026.11 or newer, the Marketplace replaces HACS:
+GPS Timeline Card is bundled with the [GPS Timeline integration](https://github.com/iamyacin/gps-timeline). Install GPS Timeline from the Marketplace (or HACS on Home Assistant 2026.10), add a config entry for each tracked entity, and the integration serves this card from its own static path and registers it as a dashboard resource automatically when dashboard resources use Home Assistant's storage mode (the default). Reload your browser to load the card.
 
-1. Go to **Settings → Marketplace**.
-2. In the upper-right corner, select **Add from link**.
-3. Enter `https://github.com/iamyacin/gps-timeline-card` and select **Add**.
-4. Open **GPS Timeline Card** and select **Install**.
-5. Reload your browser to load the new dashboard resource.
-
-The first time you add a repository from a link, the Marketplace asks you to connect your GitHub account.
-
-On Home Assistant 2026.10, use HACS instead:
-
-1. Open **HACS → Frontend → ⋮ → Custom repositories**.
-2. Add this repository URL.
-3. Set category to **Dashboard**.
-4. Click **Add**.
-5. Find **GPS Timeline Card** in HACS Frontend and click **Download**.
-6. Restart Home Assistant (or reload frontend resources if prompted).
-
-After installation, ensure the card resource is available in Lovelace (the Marketplace and HACS normally register it automatically).
-
-## Manual installation
-
-1. Download `gps-timeline-card.js` from the latest GitHub Release.
-2. Copy it to your Home Assistant `www` folder, for example `/config/www/gps-timeline-card.js`.
-3. Add it as a dashboard resource:
+If dashboard resources are managed in YAML, add the resource manually:
 
 ```yaml
-url: /local/gps-timeline-card.js
-type: module
+resources:
+  - url: /gps_timeline_card/gps-timeline-card.js
+    type: module
 ```
 
-4. Refresh your browser cache.
+No files are copied into `/config/www`. The built card is also published in this repository's releases, and the source remains here for development.
 
 ## Usage
 
@@ -240,7 +217,7 @@ This project was renamed from Location Timeline Card and now requires the GPS Ti
 
 - Install GPS Timeline and add a config entry for each tracked entity.
 - The `history_source` option has been removed. The card always uses the GPS Timeline archive; an older config with `history_source: gps_timeline` still works, but you can remove the option.
-- The repository and release file were renamed: the asset is now `gps-timeline-card.js` and the Marketplace/HACS resource is `/local/community/gps-timeline-card/gps-timeline-card.js`. If you installed manually, update your resource URL to `/local/gps-timeline-card.js`.
+- The card is now bundled with the GPS Timeline integration and served at `/gps_timeline_card/gps-timeline-card.js`; update GPS Timeline and remove any separately installed copy/resource of the card to avoid loading it twice.
 - The card type remains `custom:location-timeline-card`, so existing dashboards do not need changes.
 - The debug logger was renamed from `timeline_card` to `gps_timeline_card`.
 
