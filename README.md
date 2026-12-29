@@ -246,7 +246,7 @@ This project was renamed from Location Timeline Card and now requires the GPS Ti
 
 ## Upgrading from v1
 
-v2 changes several options. See [`upgrading-from-v1.md`](upgrading-from-v1.md) for how to convert your configuration.
+v2 changed several options. See [`upgrading-from-v1.md`](upgrading-from-v1.md) for how to convert your configuration.
 
 ## Notes
 

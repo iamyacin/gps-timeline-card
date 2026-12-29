@@ -1,7 +1,7 @@
 # Syncing the HA map code
 
-Brings `src/ha-frontend` to a newer Home Assistant release, and our code with it. For
-Claude to work through with Tom, on a new branch. Background: `src/ha-frontend/README.md`.
+Brings `src/ha-frontend` to a newer Home Assistant release, and our code with it. Work
+on a new branch. Background: `src/ha-frontend/README.md`.
 
 1. **Pick the tag.** Sync to the frontend that a released HA pins:
 
@@ -9,8 +9,9 @@ Claude to work through with Tom, on a new branch. Background: `src/ha-frontend/R
    gh api "repos/home-assistant/core/contents/homeassistant/components/frontend/manifest.json?ref=<HA version>" --jq .content | base64 -d
    ```
 
-2. **Run the script.** It replaces every file in `src/ha-frontend` with upstream's, adds
-   files that new imports need, updates `UPSTREAM`, and lists what is gone or added:
+2. **Run the script.** It replaces the vendored files in `src/ha-frontend/src` and
+   `src/ha-frontend/LICENSE.md` with upstream's, adds files that new imports need, updates
+   `UPSTREAM`, and lists what is gone or added:
 
    ```bash
    node scripts/sync-ha-frontend.mjs <frontend tag>
@@ -48,5 +49,5 @@ Claude to work through with Tom, on a new branch. Background: `src/ha-frontend/R
    code and from the table.
 
 7. **Finish**: set `homeassistant` in `hacs.json` to the HA version from step 1,
-   `npm run build`, have Tom test in HA on MapLibre and on the Leaflet fallback (WebGL off),
+   `npm run build`, test in HA on MapLibre and on the Leaflet fallback (WebGL off),
    and commit as `build: sync HA map code to <frontend tag>`.

@@ -1,9 +1,11 @@
-# Upgrading from v1 to v2
+# Upgrading from v1
 
-Over the past few months, the Home Assistant development team has made a lot of improvements to its [native map card](https://www.home-assistant.io/dashboards/map/), most notably the switch to a different mapping engine. v2.0 of the location timeline card aligns its code to these changes, making it much easier in the future to bring new features of the HA map to this card as well. As part of this major release, a few configuration options have moved or have been removed.
+Over the past few months, the Home Assistant development team has made a lot of improvements to its [native map card](https://www.home-assistant.io/dashboards/map/), most notably the switch to a different mapping engine. v2.0 of GPS Timeline Card (formerly Location Timeline Card) aligns its code to these changes, making it much easier in the future to bring new features of the HA map to this card as well. As part of this major release, a few configuration options have moved or have been removed.
 
 v2 requires Home Assistant **2026.10** or newer. On 2026.10 the current location markers don't have rounded corners
 yet, this is fixed by updating to 2026.11.
+
+v3 (GPS Timeline Card) requires the [GPS Timeline integration](https://github.com/iamyacin/gps-timeline) and no longer reads history from the Recorder. If you are migrating from the old Location Timeline Card, see [Migrating from Location Timeline Card](README.md#migrating-from-location-timeline-card).
 
 Everything that belongs to an entity is now set on that entity, in the `entities` list. There is no separate advanced
 mode any more. In the visual editor, use the pencil next to an entity. Options that have to be removed can only be

@@ -60,4 +60,5 @@ while (queue.length) {
 
 const response = await fetch(`https://api.github.com/repos/${REPO}/commits/${tag}`);
 fs.writeFileSync(`${ROOT}/UPSTREAM`, `tag: ${tag}\ncommit: ${(await response.json()).sha}\n`);
+fs.writeFileSync(`${ROOT}/LICENSE.md`, await fetchFile("LICENSE.md"));
 console.log(`Gone upstream:\n${gone.join("\n") || "none"}\n\nAdded for new imports:\n${added.join("\n") || "none"}`);
