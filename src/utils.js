@@ -137,9 +137,6 @@ export function formatErrorMessage(err) {
     if (message === GPS_TIMELINE_UNAVAILABLE) {
         return localize("utils.errors.gps_timeline_unavailable");
     }
-    if (isUnknownCommandError(err)) {
-        return localize("utils.errors.history_api_unavailable");
-    }
     return message || localize("utils.errors.unable_to_load_history");
 }
 

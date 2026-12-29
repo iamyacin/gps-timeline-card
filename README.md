@@ -1,46 +1,39 @@
-# Location Timeline Card (Home Assistant)
+# GPS Timeline Card (Home Assistant)
 
-[![Stable][releases-shield]][releases] [![HACS Badge][hacs-badge]][hacs-link] ![Project Maintenance][maintenance-shield] [![GitHub Activity][commits-shield]][commits] [![License][license-shield]](LICENSE.md) [![Community Forum][forum-shield]][forum] [![Reddit][reddit-shield]][reddit]
+[![Stable][releases-shield]][releases] ![Project Maintenance][maintenance-shield] [![GitHub Activity][commits-shield]][commits] [![License][license-shield]](LICENSE)
 
-[commits-shield]: https://img.shields.io/github/commit-activity/y/iamyacin/timeline_card.svg
-[commits]: https://github.com/iamyacin/timeline_card/commits/master
-[forum-shield]: https://img.shields.io/badge/community-forum-brightgreen.svg
-[forum]: https://community.home-assistant.io/t/location-timeline-card-to-easily-show-location-history/989513
-[reddit-shield]: https://img.shields.io/badge/discussion%20post-reddit-orange.svg
-[reddit]: https://www.reddit.com/r/homeassistant/comments/1rbkxnk/location_timeline_card_to_easily_show_location/
-[license-shield]: https://img.shields.io/github/license/iamyacin/timeline_card.svg
+[commits-shield]: https://img.shields.io/github/commit-activity/y/iamyacin/gps-timeline-card.svg
+[commits]: https://github.com/iamyacin/gps-timeline-card/commits/master
+[license-shield]: https://img.shields.io/github/license/iamyacin/gps-timeline-card.svg
 [maintenance-shield]: https://img.shields.io/maintenance/yes/2026.svg
-[releases-shield]: https://img.shields.io/github/release/iamyacin/timeline_card.svg
-[releases]: https://github.com/iamyacin/timeline_card/releases/latest
-[hacs-badge]: https://img.shields.io/badge/HACS-Default-41BDF5.svg
-[hacs-link]: https://hacs.xyz/
+[releases-shield]: https://img.shields.io/github/release/iamyacin/gps-timeline-card.svg
+[releases]: https://github.com/iamyacin/gps-timeline-card/releases/latest
 
-Location Timeline Card is a custom Lovelace card that builds a **timeline–style day view** from your Home Assistant location history. It turns raw GPS points into an easy-to-read daily story of where a person/device stayed and when they moved.
+GPS Timeline Card is a custom Lovelace card that builds a **timeline–style day view** from the GPS history archived by the [GPS Timeline integration](https://github.com/iamyacin/gps-timeline). It turns raw GPS points into an easy-to-read daily story of where a person/device stayed and when they moved.
 
 ## What this card does
 
 ![Example](img/card_example.png)
 
-- Reads location history from a `device_tracker` or `person` entity
+- Reads location history from the GPS Timeline archive for a `device_tracker` or `person` entity
 - Groups points into **stays** and **moves** using configurable thresholds
 - Shows zone names when points are inside Home Assistant `zone.*` entities
 - Supports reverse geocoding for stays outside zones
-- Updates today's timeline and map live, through Home Assistant's history stream
+- Updates today's timeline and map live from the GPS Timeline archive every minute
 - Keeps a per-day in-memory cache for snappy day-to-day navigation
-- Runs fully in the frontend (no extra backend integration required)
 - Draws the map with Home Assistant's own map engine, so it looks and behaves like HA's map card
 
-Requires Home Assistant 2026.10 or newer. On 2026.10 the current location markers don’t have rounded corners yet, this is fixed by updating to 2026.11.
+Requires Home Assistant 2026.10 or newer and the [GPS Timeline integration](https://github.com/iamyacin/gps-timeline). On 2026.10 the current location markers don’t have rounded corners yet, this is fixed by updating to 2026.11.
 
 ## Installation (Marketplace)
-[![Open your Home Assistant instance and open this repository in the Marketplace.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=iamyacin&repository=timeline_card&category=plugin)
+[![Open your Home Assistant instance and open this repository in the Marketplace.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=iamyacin&repository=gps-timeline-card&category=plugin)
 
 On Home Assistant 2026.11 or newer, the Marketplace replaces HACS:
 
 1. Go to **Settings → Marketplace**.
 2. In the upper-right corner, select **Add from link**.
-3. Enter `https://github.com/iamyacin/timeline_card` and select **Add**.
-4. Open **Location Timeline Card** and select **Install**.
+3. Enter `https://github.com/iamyacin/gps-timeline-card` and select **Add**.
+4. Open **GPS Timeline Card** and select **Install**.
 5. Reload your browser to load the new dashboard resource.
 
 The first time you add a repository from a link, the Marketplace asks you to connect your GitHub account.
@@ -51,19 +44,19 @@ On Home Assistant 2026.10, use HACS instead:
 2. Add this repository URL.
 3. Set category to **Dashboard**.
 4. Click **Add**.
-5. Find **Location Timeline Card** in HACS Frontend and click **Download**.
+5. Find **GPS Timeline Card** in HACS Frontend and click **Download**.
 6. Restart Home Assistant (or reload frontend resources if prompted).
 
 After installation, ensure the card resource is available in Lovelace (the Marketplace and HACS normally register it automatically).
 
 ## Manual installation
 
-1. Download `timeline_card.js` from the latest GitHub Release.
-2. Copy it to your Home Assistant `www` folder, for example `/config/www/timeline_card.js`.
+1. Download `gps-timeline-card.js` from the latest GitHub Release.
+2. Copy it to your Home Assistant `www` folder, for example `/config/www/gps-timeline-card.js`.
 3. Add it as a dashboard resource:
 
 ```yaml
-url: /local/timeline_card.js
+url: /local/gps-timeline-card.js
 type: module
 ```
 
@@ -71,7 +64,7 @@ type: module
 
 ## Usage
 
-Add the card in the Lovelace UI editor or with manual YAML.
+Add the card in the Lovelace UI editor or with manual YAML. The custom element stays `custom:location-timeline-card` so existing dashboards keep working.
 
 ### Minimal setup
 
@@ -81,7 +74,7 @@ entities:
     - device_tracker.my_phone
 ```
 
-The entity must expose latitude/longitude attributes.
+The entity must expose latitude/longitude attributes and be tracked by the GPS Timeline integration. See [GPS Timeline integration](#gps-timeline-integration).
 
 ### Multiple tracked entities
 
@@ -104,8 +97,7 @@ The options follow the sections of the visual editor.
 
 | Name                        | Type    | Default      | Description                                                                                                                                                             |
 |-----------------------------|---------|--------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `entities`                  | list    | **required** | One or more `device_tracker`/`person` entities to pull GPS history from, as ids or with [per-entity options](#per-entity-options).                                      |
-| `history_source`            | string  | `"recorder"` | Where GPS history is read from: `recorder` (Home Assistant's built-in history, purged after the recorder retention period) or `gps_timeline` (the [GPS Timeline integration](https://github.com/iamyacin/gps-timeline), which stores history permanently). See [GPS Timeline history source](#gps-timeline-history-source). |
+| `entities`                  | list    | **required** | One or more `device_tracker`/`person` entities to pull GPS history from the GPS Timeline archive, as ids or with [per-entity options](#per-entity-options).             |
 | **Map display**             |         |              |                                                                                                                                                                         |
 | `theme_mode`                | string  | `"auto"`     | Map theme: `auto` (follow the HA theme), `light`, or `dark`. As in HA's map card.                                                                                       |
 | `map_style`                 | string  | `"default"`  | Map style, as in HA's map card: `default`, `colorful`, `natural`, `muted`, `gray` or `toner`, or a custom style.                                                        |
@@ -170,13 +162,13 @@ entities:
 
 For stays that are not clearly inside a Home Assistant zone, the card can resolve a human-friendly location name. This process is called **reverse geocoding**: converting latitude/longitude coordinates into an address or place label.
 
-By default, Home Assistant only stores raw GPS coordinates in history. If you want meaningful labels like "Starbucks" or "Main Street 12" instead of just coordinates, you need to configure one of the following options.
+The GPS Timeline archive stores raw GPS coordinates from your tracker. If you want meaningful labels like "Starbucks" or "Main Street 12" instead of just coordinates, you need to configure one of the following options.
 
 1. **Preferred:** configure the [Places integration](https://github.com/custom-components/places) and set `places_entity` on the entity.
     - Install the Places integration (via the Marketplace, or HACS on Home Assistant 2026.10) and configure it for your tracked entity.
     - This integration creates a `sensor.places_*` entity that stores resolved place names.
-    - Set that sensor as the [`places_entity`](#per-entity-options) of the tracked entity.
-    - This is recommended because Places writes location labels into Home Assistant history. That means:
+    - Set that sensor as the [`places_entity`](#per-entity-options) of the tracked entity, and select it in the GPS Timeline config entry so it is archived alongside the GPS points.
+    - This is recommended because Places writes location labels into sensor history. That means:
         - Labels are stored persistently.
         - Historic days load instantly without repeated API calls.
         - You get consistent naming over time.
@@ -189,7 +181,7 @@ By default, Home Assistant only stores raw GPS coordinates in history. If you wa
     - Requests are rate-limited to at most one request per second to stay within OSM guidelines.
     - Responses are cached by the card (including "unknown" results) to avoid repeated lookups.
     - This is especially useful for resolving older historic stays if you have set up the Places entity later.
-    - Note: Unlike Places, these labels are not written back into Home Assistant history.
+    - Note: Unlike Places, these labels are not written back into the GPS Timeline archive.
 
 Example:
 
@@ -223,35 +215,44 @@ activity_icon_map:
 
 The map runs on Home Assistant's own map engine, taken from the Home Assistant frontend: the same vector map styles, controls, markers and clustering as HA's map card, rendered with MapLibre GL. Browsers without WebGL2 get HA's raster fallback through Home Assistant's tile proxy. Nothing is downloaded from a third party beyond what HA's own map loads.
 
-## Upgrading from v1
+## GPS Timeline integration
 
-v2 changes several options. See [`upgrading-from-v1.md`](upgrading-from-v1.md) for how to convert your configuration.
-
-## GPS Timeline history source
-
-By default the card reads history through Home Assistant's Recorder, which only keeps the configured retention period (10 days by default). The [GPS Timeline integration](https://github.com/iamyacin/gps-timeline) archives GPS points from any tracker into a separate database that is never purged, and can serve that history to the card:
+The card only reads history from the [GPS Timeline integration](https://github.com/iamyacin/gps-timeline), which archives GPS points from your tracker into a separate database that is never purged:
 
 ```yaml
 type: custom:location-timeline-card
 entities:
     - entity: device_tracker.my_phone
       places_entity: sensor.places_my_phone
-history_source: gps_timeline
 ```
 
 - Install **GPS Timeline** via the Marketplace (or HACS on Home Assistant 2026.10) and add a config entry for each tracked entity. Select the same Places (and optionally activity) sensors there that you use in the card, so they are archived alongside the GPS points.
-- Add `history_source: gps_timeline` to the card. The card keeps using the same entity IDs; every history query (tracker, Places, place-name and activity sensors) is routed to the archive instead of the recorder.
+- The card keeps using the same entity IDs; every history query (tracker, Places, place-name and activity sensors) is read from the GPS Timeline archive.
 - Entities that are not tracked by GPS Timeline return no history, so make sure every configured entity has a matching GPS Timeline entry.
-- Only history archived so far is available. Run the `gps_timeline.backfill` service after installing to import the history still present in the recorder.
+- Only history archived so far is available. Run the `gps_timeline.backfill` service after installing to import the history still present in the Recorder.
 - For Places v3, select the main Places sensor in the GPS Timeline entry. Recent GPS Timeline versions archive its child sensors automatically; older versions require selecting the `..._place_name` child instead.
 - Today's data is refreshed from the archive every minute.
+- If GPS Timeline is not installed or enabled, the card shows an error explaining that the integration is required.
+
+## Migrating from Location Timeline Card
+
+This project was renamed from Location Timeline Card and now requires the GPS Timeline integration instead of reading Home Assistant's Recorder:
+
+- Install GPS Timeline and add a config entry for each tracked entity.
+- The `history_source` option has been removed. The card always uses the GPS Timeline archive; an older config with `history_source: gps_timeline` still works, but you can remove the option.
+- The repository and release file were renamed: the asset is now `gps-timeline-card.js` and the Marketplace/HACS resource is `/local/community/gps-timeline-card/gps-timeline-card.js`. If you installed manually, update your resource URL to `/local/gps-timeline-card.js`.
+- The card type remains `custom:location-timeline-card`, so existing dashboards do not need changes.
+- The debug logger was renamed from `timeline_card` to `gps_timeline_card`.
+
+## Upgrading from v1
+
+v2 changes several options. See [`upgrading-from-v1.md`](upgrading-from-v1.md) for how to convert your configuration.
 
 ## Notes
 
-- The card reads raw GPS history from the tracked entity’s latitude/longitude attributes.
+- The card reads raw GPS history from the GPS Timeline archive.
 - Zone labels are resolved from `zone.*` entities.
 - All timeline processing happens in the browser.
-- [Discussion post](https://community.home-assistant.io/t/location-timeline-card-to-easily-show-location-history/989513) on the Community
 
 ## Debug mode
 In some cases for me to properly debug issues, you will need to enable debug mode and send me the logs. If this is necessary, please follow these steps:
@@ -259,9 +260,13 @@ In some cases for me to properly debug issues, you will need to enable debug mod
 - Hard refresh your dashboard with `Shift+F5`
 - Go to this card's configuration, switch to yaml mode, and add the option `debug: true` as a parameter
 - Save the config, you will now see a debug icon appear next to the date picker
-- The card now writes map events to the Home Assistant log, under the logger `timeline_card`
+- The card now writes map events to the Home Assistant log, under the logger `gps_timeline_card`
 - Navigate to a day where to issue occurs, and click the debug icon to also write that day's data to the log
-- Go to Settings → System → Logs, open the ⋮ menu and choose Show raw logs (the regular view only keeps the last few messages), and search for `timeline_card`
-- Copy those lines into a file, and send it to me privately via [email](mailto:konewka17.github@gmail.com)
+- Go to Settings → System → Logs, open the ⋮ menu and choose Show raw logs (the regular view only keeps the last few messages), and search for `gps_timeline_card`
+- Copy those lines into a file, and send it to me privately via [email](mailto:git@yassine.daouji.com)
   - Note that this log will contains your coordinates for that day, I'll handle them carefully and will only use it for debugging
 - Please also share your full configuration
+
+## License
+
+GPS Timeline Card is licensed under GPL-3.0, see [LICENSE](LICENSE). It is a modified version of [Location Timeline Card](https://github.com/konewka17/timeline_card) by konewka17, modified by Yassine DAOUJI in 2026 to require the GPS Timeline integration and remove the Recorder history source. The files under `src/ha-frontend/` come from the [Home Assistant frontend](https://github.com/home-assistant/frontend) and are licensed under Apache-2.0, see [`src/ha-frontend/LICENSE.md`](src/ha-frontend/LICENSE.md).

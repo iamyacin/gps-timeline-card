@@ -150,10 +150,6 @@ const schema = (hass, defaults) =>
                 flatten: true,
                 schema: [
                     {
-                        name: "history_source",
-                        selector: {select: {options: selectOptions(["recorder", "gps_timeline"]), mode: "dropdown"}},
-                    },
-                    {
                         type: "grid",
                         name: "",
                         flatten: true,

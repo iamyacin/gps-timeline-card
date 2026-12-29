@@ -1,6 +1,7 @@
 {
+  "name": "gps-timeline-card",
   "type": "module",
-  "module": "dist/timeline_card.js",
+  "module": "dist/gps-timeline-card.js",
   "scripts": {
     "build": "rollup -c",
     "dev": "rollup -c -w",

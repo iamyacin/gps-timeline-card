@@ -1,6 +1,5 @@
 import css from "./card.css";
-import {getSegmentedTracks, historyEntityIds, segmentTracks} from "./segmentation.js";
-import {subscribeHistoryStatesTimeWindow} from "./ha-frontend/src/data/history";
+import {getSegmentedTracks} from "./segmentation.js";
 import {deepEqual} from "./ha-frontend/src/common/util/deep-equal";
 import {
     escapeHtml, formatDate, formatErrorMessage, getTrackColor, isToday, startOfDay, today,
@@ -13,7 +12,6 @@ import {localize} from "./localize/localize.js";
 
 const DEFAULT_CONFIG = {
     entities: [],
-    history_source: "recorder",
     osm_api_key: null,
     stay_radius_m: 75,
     min_stay_minutes: 10,
@@ -143,14 +141,11 @@ class TimelineCard extends HTMLElement {
             throw new Error("entities must be a list with at least one entity");
         }
         if (this._config.places_entity?.length) {
-            throw new Error("places_entity is now set per entity, see https://github.com/konewka17/timeline_card/blob/master/upgrading-from-v1.md",);
+            throw new Error("places_entity is now set per entity, see https://github.com/iamyacin/gps-timeline-card/blob/master/upgrading-from-v1.md",);
         }
         this._config.entities = this._config.entities.map((item) => (typeof item === "string" ? {entity: item} : item));
         if (!["metric", "imperial"].includes(this._config.distance_unit)) {
             throw new Error("distance_unit must be either 'metric' or 'imperial'");
-        }
-        if (!["recorder", "gps_timeline"].includes(this._config.history_source)) {
-            throw new Error("history_source must be either 'recorder' or 'gps_timeline'");
         }
         if (!["auto", "light", "dark"].includes(this._config.theme_mode)) {
             throw new Error("theme_mode must be one of 'auto', 'light', or 'dark'");
@@ -244,7 +239,7 @@ class TimelineCard extends HTMLElement {
     _debugLog(message) {
         if (!this._config.debug) return;
         this._hass.callService("system_log", "write", {
-            logger: "timeline_card", level: "warning", message: `[${new Date().toLocaleTimeString()}] ${message}`,
+            logger: "gps_timeline_card", level: "warning", message: `[${new Date().toLocaleTimeString()}] ${message}`,
         });
     }
 
@@ -255,67 +250,29 @@ class TimelineCard extends HTMLElement {
         this._liveDay = day;
 
         const key = formatDate(day);
-        if (this._config.history_source === "gps_timeline") {
-            const refresh = async () => {
-                if (!isToday(day)) {
-                    this._unsubscribeToday();
-                    return;
-                }
-                try {
-                    const tracks = await getSegmentedTracks(day, this._config, this._hass, () => this._render(true));
-                    this._cache.set(key, {loading: false, tracks, error: null});
-                    if (formatDate(this._selectedDate) === key) this._render();
-                } catch (err) {
-                    this._debugLog(`History fetch failed: ${err?.stack ?? err}`);
-                    this._cache.set(key, {loading: false, tracks: null, error: formatErrorMessage(err)});
-                    this._render();
-                }
-            };
-            refresh();
-            this._liveInterval = setInterval(refresh, 60 * 1000);
-            return;
-        }
-
-        let history;
-        let isFirstMessage = true;
-        const applyHistory = (live) => {
-            this._liveTimeout = null;
-            const tracks = segmentTracks(history, day, this._config, this._hass, () => this._render(true), this._cache.get(key)?.tracks,);
-            this._cache.set(key, {loading: false, tracks, error: null});
-            if (formatDate(this._selectedDate) === key) this._render(live);
+        const refresh = async () => {
+            if (!isToday(day)) {
+                this._unsubscribeToday();
+                return;
+            }
+            try {
+                const tracks = await getSegmentedTracks(day, this._config, this._hass, () => this._render(true));
+                this._cache.set(key, {loading: false, tracks, error: null});
+                if (formatDate(this._selectedDate) === key) this._render();
+            } catch (err) {
+                this._debugLog(`History fetch failed: ${err?.stack ?? err}`);
+                this._cache.set(key, {loading: false, tracks: null, error: formatErrorMessage(err)});
+                this._render();
+            }
         };
-
-        const subscription = subscribeHistoryStatesTimeWindow(this._hass, (combinedHistory) => {
-                if (this._liveSubscription !== subscription) return;
-                if (!isToday(day)) {
-                    this._unsubscribeToday();
-                    return;
-                }
-                history = combinedHistory;
-                if (isFirstMessage) {
-                    isFirstMessage = false;
-                    applyHistory(false);
-                } else {
-                    this._liveTimeout ??= setTimeout(() => applyHistory(true), 15000);
-                }
-            }, // Covers all of today, also on a 25-hour day; the rest is clamped off.
-            25, historyEntityIds(this._config, this._hass), false, false, false,).catch((err) => {
-            this._debugLog(`History subscription failed: ${err?.stack ?? err}`);
-            this._liveDay = null;
-            this._cache.set(key, {loading: false, tracks: null, error: formatErrorMessage(err)});
-            this._render();
-        });
-        this._liveSubscription = subscription;
+        refresh();
+        this._liveInterval = setInterval(refresh, 60 * 1000);
     }
 
     _unsubscribeToday() {
-        clearTimeout(this._liveTimeout);
-        this._liveTimeout = null;
         clearInterval(this._liveInterval);
         this._liveInterval = null;
         this._liveDay = null;
-        this._liveSubscription?.then((unsubscribe) => unsubscribe?.()).catch(() => undefined);
-        this._liveSubscription = null;
     }
 
     // Rendering
@@ -344,7 +301,7 @@ class TimelineCard extends HTMLElement {
         }
 
         const activeDayData = this._getCurrentTrackDayData(dayData);
-        this.shadowRoot.getElementById("timeline-body").innerHTML = this._renderTimelineContent(activeDayData);
+        this.shadowRoot.getElementById("timeline-body").innerHTML = this._renderTimelineContent(dayData, activeDayData);
 
         this._attachMapCard();
         this._rendered = true;
@@ -414,7 +371,7 @@ class TimelineCard extends HTMLElement {
     // HA loads ha-date-input on demand; its date entity row brings it in.
     async _openDatePicker() {
         if (!customElements.get("ha-date-input")) {
-            (await window.loadCardHelpers()).createRowElement({entity: "date.timeline_card"});
+            (await window.loadCardHelpers()).createRowElement({entity: "date.gps_timeline_card"});
             await customElements.whenDefined("ha-date-input");
         }
         const input = this.shadowRoot.getElementById("timeline-date-picker");
@@ -555,7 +512,7 @@ class TimelineCard extends HTMLElement {
                 const escapedIcon = escapeHtml(icon);
                 const trackColor = getTrackColor(index, entityDef.color);
                 return `
-              <button type="button" style="--entity-track-color:${trackColor};" class="entity-chip ${index === this._activeEntityIndex ? "active" : ""}" data-action="select-entity" data-entity-index="${index}">
+              <button type="button" style="--entity-track-color:${escapeHtml(trackColor)};" class="entity-chip ${index === this._activeEntityIndex ? "active" : ""}" data-action="select-entity" data-entity-index="${index}">
                 ${picture ? `<img src="${escapedPicture}" alt="${escapedName}">` : `<ha-icon class="entity-avatar-icon" icon="${escapedIcon}"></ha-icon>`}
                 <span>${escapedName}</span>
               </button>
@@ -599,20 +556,20 @@ class TimelineCard extends HTMLElement {
         overview.classList.toggle("collapsible", this._config.collapsed !== "none");
     }
 
-    _renderTimelineContent(dayData) {
+    _renderTimelineContent(dayData, trackData) {
         if (dayData.loading || dayData.error) {
-            const errorHtml = dayData.error ? `<div class="error">${dayData.error}</div>` : "";
+            const errorHtml = dayData.error ? `<div class="error">${escapeHtml(dayData.error)}</div>` : "";
             const loadingHtml = dayData.loading ? `<div class="loading">${localize("card.timeline.loading")}</div>` : "";
             return `${errorHtml}${loadingHtml}`;
         }
 
         try {
-            return renderTimeline(dayData.segments, this._hass?.locale, this._config);
+            return renderTimeline(trackData.segments, this._hass?.locale, this._config);
         } catch (err) {
             const message = formatErrorMessage(err);
             this._debugLog(`Timeline render failed: ${err?.stack ?? err}`);
             this._setCurrentDayError(err);
-            return `<div class="error">${message}</div>`;
+            return `<div class="error">${escapeHtml(message)}</div>`;
         }
     }
 
@@ -843,5 +800,5 @@ customElements.define("location-timeline-card", TimelineCard);
 
 window.customCards = window.customCards || [];
 window.customCards.push({
-    type: "location-timeline-card", name: "Location Timeline Card", description: localize("card.description"),
+    type: "location-timeline-card", name: "GPS Timeline Card", description: localize("card.description"),
 });

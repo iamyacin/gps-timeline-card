@@ -223,14 +223,14 @@ export async function getSegmentedTracks(date, config, hass, onQueueUpdate) {
     let history;
     try {
         history = await hass.callWS({
-            type: config.history_source === "gps_timeline" ? "gps_timeline/history_during_period" : "history/history_during_period",
+            type: "gps_timeline/history_during_period",
             start_time: new Date(startOfDay(date).getTime() - historyPadding).toISOString(),
             end_time: new Date(endOfDay(date).getTime() + historyPadding).toISOString(),
             entity_ids: historyEntityIds(config, hass), minimal_response: false, no_attributes: false,
             significant_changes_only: false,
         });
     } catch (error) {
-        if (config.history_source === "gps_timeline" && isUnknownCommandError(error)) {
+        if (isUnknownCommandError(error)) {
             throw new Error(GPS_TIMELINE_UNAVAILABLE);
         }
         throw error;

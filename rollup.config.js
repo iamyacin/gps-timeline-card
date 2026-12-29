@@ -59,7 +59,7 @@ export default [
         ],
         output: {
             format: "es",
-            file: "./dist/timeline_card.js",
+            file: "./dist/gps-timeline-card.js",
             inlineDynamicImports: true,
             sourcemap: false,
         },

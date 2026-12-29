@@ -25,8 +25,7 @@
       "minute_short": "min"
     },
     "errors": {
-      "history_api_unavailable": "History WebSocket API niet beschikbaar. Zorg dat de Recorder/History-integratie is ingeschakeld.",
-      "gps_timeline_unavailable": "De GPS Timeline-integratie is niet geïnstalleerd of ingeschakeld. Installeer deze via HACS om history_source: gps_timeline te gebruiken.",
+      "gps_timeline_unavailable": "De GPS Timeline-integratie is niet geïnstalleerd of ingeschakeld. Installeer deze via HACS en voeg een configuratie-item toe voor je gevolgde entiteiten.",
       "unable_to_load_history": "Kan geschiedenis niet laden"
     }
   }

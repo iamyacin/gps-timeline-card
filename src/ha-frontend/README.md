@@ -8,6 +8,8 @@ relative imports work unchanged and every file can be diffed against upstream 1:
 The upstream release tag and commit are pinned in `UPSTREAM`. That tag also sets the
 minimum Home Assistant version in `hacs.json`.
 
+These files are licensed under Apache-2.0; see [`LICENSE.md`](LICENSE.md).
+
 ## Rules
 
 - Nothing here is edited: every file stays byte-for-byte equal to upstream.

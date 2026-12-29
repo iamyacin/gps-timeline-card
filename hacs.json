@@ -1,5 +1,5 @@
 {
-  "name": "Location Timeline Card",
-  "filename": "timeline_card.js",
+  "name": "GPS Timeline Card",
+  "filename": "gps-timeline-card.js",
   "homeassistant": "2026.10.0"
 }
