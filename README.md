@@ -96,7 +96,7 @@ The options follow the sections of the visual editor.
 | `collapsed`                 | string  | `"none"`     | Start with the timeline or map collapsed: `none`, `timeline` or `map`. The collapse button toggles that part.                                                           |
 | `timeline_use_entity_color` | boolean | `false`      | Use the active entity track color for the timeline spine/dots/text instead of always using HA `--primary-color`.                                                        |
 | `activity_icon_map`         | object  | `{}`         | Icons per activity, for entities with an `activity_entity`. See [Activity icons](#activity-icons).                                                                      |
-| **Location names**          |         |              | see [Reverse Geocoding](#reverse-geocoding) below                                                                                                                       |
+| **Location names**          |         |              | see [Location names and reverse geocoding](#location-names-and-reverse-geocoding) below                                                                                |
 | `osm_api_key`               | string  | `null`       | Optional OSM Nominatim email address (used as API key) for reverse geocoding fallback.                                                                                  |
 | **Advanced**                |         |              |                                                                                                                                                                         |
 | `stay_radius_m`             | number  | `75`         | Radius (meters) used to detect a stay.                                                                                                                                  |
@@ -126,7 +126,7 @@ entities:
 | `label_mode`      | Marker content instead of the picture: `state`, `attribute` or `icon`, as in HA's map card.                             |
 | `attribute`       | Attribute shown with `label_mode: attribute`.                                                                           |
 | `unit`            | Unit after the attribute with `label_mode: attribute`.                                                                  |
-| `places_entity`   | Places sensor for this entity, see [Reverse Geocoding](#reverse-geocoding).                                             |
+| `places_entity`   | Main Places sensor for this entity (recommended), see [Location names](#location-names-and-reverse-geocoding).          |
 | `activity_entity` | Activity sensor for this entity, see [Activity icons](#activity-icons).                                                 |
 
 ## Map interactions
@@ -135,7 +135,7 @@ entities:
 - Clicking another entity's track, or its marker, selects that entity.
 - The buttons under the zoom controls switch the map fit (full path, current location) and toggle marker grouping.
 
-## Reverse Geocoding
+## Location names and reverse geocoding
 
 For stays that are not clearly inside a Home Assistant zone, the card can resolve a human-friendly location name. This process is called **reverse geocoding**: converting latitude/longitude coordinates into an address or place label.
 
@@ -143,14 +143,20 @@ The GPS Timeline archive stores raw GPS coordinates from your tracker. If you wa
 
 1. **Preferred:** configure the [Places integration](https://github.com/custom-components/places) and set `places_entity` on the entity.
     - Install the Places integration (via the Marketplace, or HACS on Home Assistant 2026.10) and configure it for your tracked entity.
-    - This integration creates a `sensor.places_*` entity that stores resolved place names.
-    - Set that sensor as the [`places_entity`](#per-entity-options) of the tracked entity, and select it in the GPS Timeline config entry so it is archived alongside the GPS points.
+    - Places v3 creates a main `sensor.places_*` sensor plus child sensors for the address fields (`place_name`, `city`, `street`, `street_number`, `postal_code`). Set the **main Places sensor** as the [`places_entity`](#per-entity-options) of the tracked entity, and select that same main sensor in the GPS Timeline config entry so the card's history is archived alongside the GPS points.
+    - GPS Timeline archives the Places child sensors automatically when it sees the main sensor in the entity registry. Selecting the main sensor is recommended; an old configuration that points at a child sensor still works.
+    - The card resolves a stay's title in this order:
+        1. the Places `place_name` child sensor, when OpenStreetMap has a specific place/POI name
+        2. the readable state of the configured Places sensor (for Places v2 or custom Places display options; raw Places display-option tokens are ignored)
+        3. the Places `city` child sensor (city, town, village, ...)
+        4. optional OSM Nominatim reverse geocoding below, otherwise **Unknown location**
+    - `place_name` is `unknown` for most ordinary locations because OpenStreetMap only returns a specific name for some places (businesses, buildings, named POIs). The `city` sensor is filled from the address fields and is available for nearly all locations, so it provides the fallback title.
+    - *Place Name* and *City* are enabled by default; enable *Street*, *Street Number* and *Postal Code* as well to show the address line below the title. Addresses and names are only available from the moment the sensors are enabled and archived.
     - This is recommended because Places writes location labels into sensor history. That means:
         - Labels are stored persistently.
         - Historic days load instantly without repeated API calls.
         - You get consistent naming over time.
     - Under the hood, Places uses the OpenStreetMap API to resolve coordinates into readable addresses or place names.
-    - To show the address below the place name, enable the Places sensors *Street*, *Street Number*, *Postal Code* and *City* (most are disabled by default). Addresses are only shown from the moment these sensors are enabled.
 
 2. **Fallback:** configure `osm_api_key` with your **email address**.
     - Set `osm_api_key` to your email address (required by OpenStreetMap Nominatim usage policy).
@@ -207,7 +213,7 @@ entities:
 - The card keeps using the same entity IDs; every history query (tracker, Places, place-name and activity sensors) is read from the GPS Timeline archive.
 - Entities that are not tracked by GPS Timeline return no history, so make sure every configured entity has a matching GPS Timeline entry.
 - Only history archived so far is available. Run the `gps_timeline.backfill` service after installing to import the history still present in the Recorder.
-- For Places v3, select the main Places sensor in the GPS Timeline entry. Recent GPS Timeline versions archive its child sensors automatically; older versions require selecting the `..._place_name` child instead.
+- For Places v3, select the main Places sensor in the GPS Timeline entry. Recent GPS Timeline versions archive its child sensors (including `place_name` and `city`) automatically; older versions require selecting the `..._place_name` child instead.
 - Today's data is refreshed from the archive every minute.
 - If GPS Timeline is not installed or enabled, the card shows an error explaining that the integration is required.
 
